@@ -118,20 +118,25 @@
   document.querySelectorAll('.stats b, .figs b, .result b, .num, .case-figure, .stat-card b').forEach(function (el) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
-      var m = walk.currentNode.textContent.match(/^(\D*)(\d+)(.*)$/);
+      var m = walk.currentNode.textContent.match(/^(\D*)(\d[\d,]*(?:\.\d+)?)(.*)$/);
       if (m) { el.countNode = walk.currentNode; el.countParts = m; el.setAttribute('data-count', ''); return; }
     }
   });
   function countUp(el) {
     if (!el.countNode || el.counted) return;
     el.counted = true;
-    var m = el.countParts, end = +m[2], start = performance.now();
+    // Keep the figure's own form: "1,200" counts with commas, "4.9" counts with one decimal
+    var m = el.countParts, end = parseFloat(m[2].replace(/,/g, '')), start = performance.now();
+    var decimals = (m[2].split('.')[1] || '').length;
+    var format = function (n) {
+      return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: m[2].indexOf(',') > -1 });
+    };
     var step = function (now) {
       var t = Math.min((now - start) / 1200, 1);
-      el.countNode.textContent = m[1] + Math.round(end * (1 - Math.pow(1 - t, 3))) + m[3];
+      el.countNode.textContent = m[1] + format(end * (1 - Math.pow(1 - t, 3))) + m[3];
       if (t < 1) requestAnimationFrame(step);
     };
-    el.countNode.textContent = m[1] + '0' + m[3];
+    el.countNode.textContent = m[1] + format(0) + m[3];
     requestAnimationFrame(step);
   }
 
@@ -262,11 +267,15 @@
     // Render below full resolution: the field is soft, and fewer pixels keep laptops cool
     var scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.6;
     var mouse = [0, 0], aim = [0, 0];
+    // The canvas is 100lvh tall in CSS, so a phone's address bar showing or hiding does not change its size
     var size = function () {
-      canvas.width = Math.round(innerWidth * scale);
-      canvas.height = Math.round(innerHeight * scale);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
+      var w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
+      if (w === canvas.width && h === canvas.height) return false;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(uRes, w, h);
+      return true;
     };
     var draw = function (now) {
       mouse[0] += (aim[0] - mouse[0]) * 0.05;
@@ -277,7 +286,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     size();
-    addEventListener('resize', function () { if (lost) return; size(); if (once) draw(0); });
+    addEventListener('resize', function () { if (!lost && size()) draw(once ? 0 : performance.now()); });
     if (once) { draw(0); return; }
 
     addEventListener('pointermove', function (e) {
