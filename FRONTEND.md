@@ -47,7 +47,7 @@ This file holds the UI patterns for this project.
 - **Phone menu** (`.menu-btn` + `#menu`): below 760px. Escape closes it and returns focus to the button.
 - **Feed** (`.feed`, home hero): three columns of Short posters that scroll up and down without end. The stat cards float over it and lean toward the pointer.
 - **Background frames** (`.deco` + `.deco-r` or `.deco-l`): the logo's two frames as thin lit outlines behind the section, one purple and one green. They part as the section scrolls. `.page-hero` draws the same pair with `::before`/`::after` and a spinning sparkle with `.wrap::after`. Each hero colour sets `--shape`, `--shape-2`, and `--star`.
-- **Footer word** (`.foot-word`, all pages): "Dual Frame" set to the full footer width with `cqi` units. "Frame" has a purple-to-green fill. If you change the weight or width of the font, measure the word again and change the `cqi` value.
+- **Footer word** (`.foot-word`, all pages): "Dual Frame Creative" set to the full footer width with `cqi` units. "Frame" has a purple-to-green fill. If you change the weight or width of the font, measure the word again and change the `cqi` value.
 - **Motion** (`site.js` + the motion block at the end of `site.css`):
   - Each `h1` rises in word by word. The script wraps each word in `.w` and puts the full text in `aria-label`.
   - Section parts get `.rv` and fade up in the order they enter the screen. The reveal uses the `translate` property, so it does not fight `transform` on `.lift` or rotated items.
