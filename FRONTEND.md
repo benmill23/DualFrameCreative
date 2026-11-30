@@ -9,6 +9,7 @@ This file holds the UI patterns for this project.
 - One font: Archivo from Google Fonts (weight 400–900, width 62–125%). Headings use width 112%.
 - Short posters: `shorts/<youtube-id>.jpg`, 540x960 copies of the YouTube Shorts thumbnails. `shorts/sm/<youtube-id>.jpg` are 270x480 copies for the home hero feed.
 - Brand logos: `brands/<name>.jpg`, cut from `sponsors.png`. Each logo sits on its own dark ground (`--logo-bg`) and uses `mix-blend-mode: lighten`.
+- Share card: `share/sharecard.mp4` (1920x1008, 8 s seamless loop of the light field with the home hero text) and `share/sharecard.jpg` (1200x630 still). No page links to them yet.
 - No component library and no dependencies.
 
 ## Component conventions
